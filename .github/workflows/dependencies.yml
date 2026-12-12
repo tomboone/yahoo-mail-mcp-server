@@ -1,11 +1,20 @@
 name: dependencies
 
+# Events start this, not the clock: GitHub starts a scheduled run hours late, and on a
+# Saturday it started two or three of the 22 due. A push to main syncs the branch, and `ci`
+# finishing on a Dependabot PR or on the promotion PR runs the merge and promotion steps.
+# The schedules are a backstop, off the hour and the half hour, where GitHub's delays are worst.
 on:
   push:
-    branches: [updates/dependencies]
+    branches: [main, updates/dependencies]
+  # Not `pull_request`: a run Dependabot starts gets no Actions secrets, so no app key.
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: ["dependabot/**", updates/dependencies]
   schedule:
-    - cron: "0 11 * * *" # daily, before Dependabot's Saturday 09:00 ET run
-    - cron: "*/30 13-23 * * 6" # every 30 min on Saturdays, covering the window in EST and EDT
+    - cron: "17 11 * * *" # daily, before Dependabot's Saturday 08:00 ET run
+    - cron: "7,37 12-23 * * 6" # twice an hour on Saturdays, covering the window in EST and EDT
   workflow_dispatch:
 
 permissions:
